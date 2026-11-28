@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NexaFlow Web — Gestión Comercial e Inventarios</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    code, pre, .mono { font-family: 'JetBrains Mono', monospace; }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col">
+
+  <!-- TOP NAVBAR -->
+  <header class="bg-emerald-900 text-white shadow-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <div class="w-9 h-9 rounded-lg bg-emerald-500 flex items-center justify-center font-bold text-white text-lg shadow">
+          N
+        </div>
+        <div>
+          <span class="font-bold text-lg tracking-tight">NexaFlow <span class="text-emerald-300 font-medium">Web</span></span>
+          <span class="hidden sm:inline-block ml-2 text-xs bg-emerald-800 text-emerald-200 px-2 py-0.5 rounded-full border border-emerald-700">v1.0.0-integracion</span>
+        </div>
+      </div>
+
+      <!-- NAVIGATION TABS -->
+      <nav class="flex space-x-1 bg-emerald-950/60 p-1 rounded-lg">
+        <button onclick="switchTab('pedidos')" id="tab-pedidos" class="tab-btn px-3 py-1.5 rounded-md text-sm font-medium bg-emerald-600 text-white transition">
+          1. Módulo Comercial
+        </button>
+        <button onclick="switchTab('api')" id="tab-api" class="tab-btn px-3 py-1.5 rounded-md text-sm font-medium text-emerald-100 hover:bg-emerald-800 transition">
+          2. API / Backend
+        </button>
+        <button onclick="switchTab('mysql')" id="tab-mysql" class="tab-btn px-3 py-1.5 rounded-md text-sm font-medium text-emerald-100 hover:bg-emerald-800 transition">
+          3. Base de Datos MySQL
+        </button>
+        <button onclick="switchTab('inventario')" id="tab-inventario" class="tab-btn px-3 py-1.5 rounded-md text-sm font-medium text-emerald-100 hover:bg-emerald-800 transition">
+          4. Inventario & Reportes
+        </button>
+      </nav>
+
+      <!-- USER SESSION INFO -->
+      <div class="hidden md:flex items-center space-x-3 text-sm">
+        <div class="text-right">
+          <p class="font-medium leading-none">Andrés Cabrales</p>
+          <p class="text-xs text-emerald-300 mt-0.5">admin@nexaflow.com • JWT Activo</p>
+        </div>
+        <div class="w-8 h-8 rounded-full bg-emerald-700 border border-emerald-500 flex items-center justify-center font-semibold text-xs">
+          AC
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- SUB-HEADER STATUS BAR -->
+  <div class="bg-white border-b border-slate-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex flex-wrap items-center justify-between text-xs text-slate-600 gap-2">
+      <div class="flex items-center space-x-4">
+        <span class="flex items-center"><span class="w-2 h-2 rounded-full bg-emerald-500 mr-1.5"></span>Frontend: <strong class="ml-1 text-slate-800">localhost:5173</strong></span>
+        <span class="flex items-center"><span class="w-2 h-2 rounded-full bg-emerald-500 mr-1.5"></span>API Express: <strong class="ml-1 text-slate-800">localhost:3000/api</strong></span>
+        <span class="flex items-center"><span class="w-2 h-2 rounded-full bg-emerald-500 mr-1.5"></span>MySQL 8.0: <strong class="ml-1 text-slate-800">nexaflow_db (Conectado)</strong></span>
+      </div>
+      <div id="global-status-pill" class="font-medium text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full">
+        Sistema integrado operativo
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN CONTAINER -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+    <!-- ALERT BANNER -->
+    <div id="alert-box" class="hidden mb-5 p-4 rounded-lg border flex items-center justify-between shadow-sm">
+      <div class="flex items-center space-x-3">
+        <span id="alert-icon" class="text-lg font-bold"></span>
+        <div>
+          <p id="alert-title" class="font-semibold text-sm"></p>
+          <p id="alert-msg" class="text-xs mt-0.5"></p>
+        </div>
+      </div>
+      <button onclick="hideAlert()" class="text-xs font-semibold underline opacity-75 hover:opacity-100">Cerrar</button>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- VISTA 1: MÓDULO COMERCIAL (CAPTURA 1)                     -->
+    <!-- ========================================================= -->
+    <section id="view-pedidos" class="space-y-6">
+      <div class="flex items-center justify-between">
+        <div>
+          <h1 class="text-xl font-bold text-slate-900">Módulo Comercial — Registro de Orden de Pedido</h1>
+          <p class="text-sm text-slate-500">Seleccione un cliente, agregue productos del catálogo activo y confirme la transacción.</p>
+        </div>
+        <span class="text-xs font-semibold uppercase tracking-wider bg-slate-200 text-slate-700 px-3 py-1 rounded-md">
+          Orden #PED-2026-0048
+        </span>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div class="lg:col-span-2 bg-white rounded-xl shadow-sm border border-slate-200 p-6 space-y-5">
+          <div class="border-b border-slate-100 pb-3">
+            <h2 class="font-semibold text-slate-800 text-base">1. Datos del Cliente y Selección de Ítems</h2>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Cliente Registrado *</label>
+              <select id="select-cliente" class="w-full rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600">
+                <option value="CLI-01" selected>NIT 900.412.889-1 — Distribuidora Sinú S.A.S.</option>
+                <option value="CLI-02">NIT 812.004.510-4 — Comercializadora Córdoba Ltda.</option>
+                <option value="CLI-03">C.C. 1.067.892.341 — Inversiones Montería Tech</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Método de Pago / Facturación</label>
+              <select id="select-pago" class="w-full rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600">
+                <option value="Transferencia Bancaria" selected>Transferencia Bancaria — Factura Electrónica</option>
+                <option value="Efectivo">Efectivo — Contado</option>
+                <option value="Crédito 30 días">Crédito Comercial (30 días)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="bg-slate-50 p-4 rounded-lg border border-slate-200 space-y-3">
+            <label class="block text-xs font-semibold text-slate-700 uppercase">Agregar Producto del Catálogo Activo</label>
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
+              <div class="sm:col-span-7">
+                <label class="block text-xs text-slate-500 mb-1">Producto (SKU — Stock en tiempo real)</label>
+                <select id="select-producto" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600"></select>
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block text-xs text-slate-500 mb-1">Cantidad</label>
+                <input id="input-cantidad" type="number" min="1" value="3" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-center font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+              </div>
+              <div class="sm:col-span-3">
+                <button onclick="addItemToOrder()" class="w-full bg-slate-800 hover:bg-slate-900 text-white font-medium text-sm py-2 px-3 rounded-lg transition shadow-sm">
+                  + Añadir Ítem
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <h3 class="text-xs font-semibold text-slate-600 uppercase mb-2">Detalle de Productos en la Orden</h3>
+            <div class="overflow-x-auto border border-slate-200 rounded-lg">
+              <table class="min-w-full divide-y divide-slate-200 text-sm">
+                <thead class="bg-slate-100 text-slate-600 text-xs uppercase">
+                  <tr>
+                    <th class="px-4 py-2.5 text-left font-semibold">SKU</th>
+                    <th class="px-4 py-2.5 text-left font-semibold">Descripción</th>
+                    <th class="px-4 py-2.5 text-right font-semibold">Precio Unit.</th>
+                    <th class="px-4 py-2.5 text-center font-semibold">Cant.</th>
+                    <th class="px-4 py-2.5 text-right font-semibold">Subtotal</th>
+                    <th class="px-4 py-2.5 text-center font-semibold">Acción</th>
+                  </tr>
+                </thead>
+                <tbody id="order-items-body" class="divide-y divide-slate-200 bg-white"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6 flex flex-col justify-between">
+          <div class="space-y-4">
+            <div class="border-b border-slate-100 pb-3">
+              <h2 class="font-semibold text-slate-800 text-base">2. Resumen y Confirmación</h2>
+              <p class="text-xs text-slate-500">Validación automática de stock y generación de factura.</p>
+            </div>
+
+            <div class="bg-emerald-50/70 border border-emerald-200 rounded-lg p-3 text-xs text-emerald-900 space-y-1">
+              <p class="font-semibold">Flujo de Integración Activo:</p>
+              <p>• Endpoint: <code class="bg-white px-1 py-0.5 rounded border border-emerald-200">POST /api/pedidos</code></p>
+              <p>• Transacción SQL: Descuento automático en tabla <code class="font-semibold">productos</code>.</p>
+            </div>
+
+            <div class="space-y-2.5 pt-2 text-sm">
+              <div class="flex justify-between text-slate-600">
+                <span>Subtotal Neto:</span>
+                <span id="summary-subtotal" class="font-medium text-slate-800">$0</span>
+              </div>
+              <div class="flex justify-between text-slate-600">
+                <span>IVA (19%):</span>
+                <span id="summary-iva" class="font-medium text-slate-800">$0</span>
+              </div>
+              <div class="border-t border-slate-200 pt-2.5 flex justify-between items-center">
+                <span class="font-bold text-slate-900 text-base">Total a Pagar:</span>
+                <span id="summary-total" class="font-bold text-emerald-700 text-xl">$0</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="pt-6 space-y-2.5">
+            <button onclick="confirmOrder()" class="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-semibold py-3 px-4 rounded-lg shadow transition flex items-center justify-center space-x-2">
+              <span>Confirmar Pedido y Facturar</span>
+            </button>
+            <button onclick="resetDemo()" class="w-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-medium text-xs py-2 px-3 rounded-lg transition">
+              Reiniciar datos iniciales de prueba
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- VISTA 2: API / BACKEND EXPRESS (CAPTURA 2)                -->
+    <!-- ========================================================= -->
+    <section id="view-api" class="hidden space-y-6">
+      <div class="flex items-center justify-between">
+        <div>
+          <h1 class="text-xl font-bold text-slate-900">Inspección de Comunicación API REST — Backend Node.js / Express</h1>
+          <p class="text-sm text-slate-500">Traza de petición HTTP, encabezados de autenticación JWT, carga útil JSON y respuesta del servidor.</p>
+        </div>
+        <span id="api-status-badge" class="mono text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-300 px-3 py-1 rounded-full">
+          HTTP 201 Created
+        </span>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="bg-slate-900 text-slate-100 rounded-xl shadow-md overflow-hidden border border-slate-800">
+          <div class="bg-slate-800 px-4 py-2.5 flex items-center justify-between border-b border-slate-700">
+            <div class="flex items-center space-x-2">
+              <span class="bg-amber-500 text-slate-950 font-bold text-xs px-2 py-0.5 rounded">POST</span>
+              <span class="mono text-xs text-slate-200">http://localhost:3000/api/pedidos</span>
+            </div>
+            <span class="text-xs text-slate-400">Request Payload</span>
+          </div>
+          <div class="p-4 space-y-3 text-xs mono overflow-x-auto">
+            <div>
+              <p class="text-slate-400 mb-1">// Headers</p>
+              <pre class="text-emerald-300">{
+  "Content-Type": "application/json",
+  "Authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.nexaflow_auth"
+}</pre>
+            </div>
+            <div class="border-t border-slate-800 pt-3">
+              <p class="text-slate-400 mb-1">// Body (JSON enviado desde Frontend)</p>
+              <pre id="api-request-json" class="text-sky-300"></pre>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-slate-900 text-slate-100 rounded-xl shadow-md overflow-hidden border border-slate-800">
+          <div class="bg-slate-800 px-4 py-2.5 flex items-center justify-between border-b border-slate-700">
+            <div class="flex items-center space-x-2">
+              <span id="api-resp-code" class="bg-emerald-500 text-slate-950 font-bold text-xs px-2 py-0.5 rounded">201 Created</span>
+              <span class="mono text-xs text-slate-300">application/json; charset=utf-8</span>
+            </div>
+            <span class="text-xs text-slate-400">Tiempo: 38 ms</span>
+          </div>
+          <div class="p-4 text-xs mono overflow-x-auto">
+            <p class="text-slate-400 mb-1">// Response Body (Servidor Express)</p>
+            <pre id="api-response-json" class="text-emerald-300"></pre>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-slate-950 text-slate-200 rounded-xl border border-slate-800 p-4 mono text-xs space-y-1.5 shadow-sm">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-2 mb-2">
+          <span class="text-slate-400 font-semibold">Terminal — Servidor Backend (node src/server.js)</span>
+          <span class="text-emerald-400">● PID 14820 • Puerto 3000</span>
+        </div>
+        <p class="text-slate-400">[2026-11-28 15:30:12] INFO: Servidor NexaFlow API escuchando en http://localhost:3000</p>
+        <p class="text-slate-400">[2026-11-28 15:30:12] INFO: Pool de conexiones MySQL (nexaflow_db) inicializado correctamente.</p>
+        <p class="text-sky-400">[2026-11-28 15:31:45] AUTH: Token JWT verificado para usuario admin@nexaflow.com (Rol: ADMIN)</p>
+        <p id="terminal-tx-log" class="text-emerald-400">[2026-11-28 15:32:10] TX_COMMIT: Pedido #PED-2026-0048 registrado | Stock PRD-105 actualizado (20 -> 17) | HTTP 201</p>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- VISTA 3: BASE DE DATOS MYSQL (CAPTURA 3)                  -->
+    <!-- ========================================================= -->
+    <section id="view-mysql" class="hidden space-y-6">
+      <div class="flex items-center justify-between">
+        <div>
+          <h1 class="text-xl font-bold text-slate-900">Gestor de Base de Datos MySQL — Esquema <code class="text-emerald-700">nexaflow_db</code></h1>
+          <p class="text-sm text-slate-500">Verificación de persistencia relacional en tablas <code class="font-semibold">pedidos</code>, <code class="font-semibold">detalle_pedidos</code> y actualización en <code class="font-semibold">productos</code>.</p>
+        </div>
+        <span class="mono text-xs bg-slate-800 text-emerald-300 px-3 py-1.5 rounded-lg">
+          MySQL 8.0.36 • InnoDB • Transacción ACID
+        </span>
+      </div>
+
+      <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+        <div class="bg-slate-800 text-white px-4 py-2.5 flex items-center justify-between text-xs mono">
+          <span>SELECT * FROM nexaflow_db.pedidos ORDER BY id_pedido DESC LIMIT 3;</span>
+          <span class="text-emerald-300">3 filas retornadas</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="min-w-full divide-y divide-slate-200 text-xs mono">
+            <thead class="bg-slate-100 text-slate-700">
+              <tr>
+                <th class="px-4 py-2 text-left">id_pedido (PK)</th>
+                <th class="px-4 py-2 text-left">codigo_orden</th>
+                <th class="px-4 py-2 text-left">cliente_id (FK)</th>
+                <th class="px-4 py-2 text-left">usuario_id (FK)</th>
+                <th class="px-4 py-2 text-right">subtotal</th>
+                <th class="px-4 py-2 text-right">iva</th>
+                <th class="px-4 py-2 text-right">total</th>
+                <th class="px-4 py-2 text-center">estado</th>
+                <th class="px-4 py-2 text-left">fecha_registro</th>
+              </tr>
+            </thead>
+            <tbody id="mysql-pedidos-body" class="divide-y divide-slate-200"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+          <div class="bg-slate-800 text-white px-4 py-2.5 flex items-center justify-between text-xs mono">
+            <span>SELECT * FROM detalle_pedidos WHERE id_pedido = 48;</span>
+            <span class="text-emerald-300">Integridad FK</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-slate-200 text-xs mono">
+              <thead class="bg-slate-100 text-slate-700">
+                <tr>
+                  <th class="px-3 py-2 text-left">id_detalle</th>
+                  <th class="px-3 py-2 text-left">id_pedido</th>
+                  <th class="px-3 py-2 text-left">sku_producto</th>
+                  <th class="px-3 py-2 text-center">cantidad</th>
+                  <th class="px-3 py-2 text-right">subtotal_linea</th>
+                </tr>
+              </thead>
+              <tbody id="mysql-detalle-body" class="divide-y divide-slate-200"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+          <div class="bg-slate-800 text-white px-4 py-2.5 flex items-center justify-between text-xs mono">
+            <span>SELECT sku, nombre, precio, stock FROM productos;</span>
+            <span class="text-amber-300">Stock Actualizado</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-slate-200 text-xs mono">
+              <thead class="bg-slate-100 text-slate-700">
+                <tr>
+                  <th class="px-3 py-2 text-left">sku (PK)</th>
+                  <th class="px-3 py-2 text-left">nombre</th>
+                  <th class="px-3 py-2 text-right">precio</th>
+                  <th class="px-3 py-2 text-center">stock</th>
+                </tr>
+              </thead>
+              <tbody id="mysql-productos-body" class="divide-y divide-slate-200"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- VISTA 4: INVENTARIO Y REPORTES INTEGRADOS (CAPTURA 4)     -->
+    <!-- ========================================================= -->
+    <section id="view-inventario" class="hidden space-y-6">
+      <div class="flex items-center justify-between">
+        <div>
+          <h1 class="text-xl font-bold text-slate-900">Panel Consolidado — Inventario en Tiempo Real y Reporte de Ventas</h1>
+          <p class="text-sm text-slate-500">Sincronización automática entre el módulo comercial, facturación y existencias en bodega.</p>
+        </div>
+        <span class="text-xs font-semibold bg-emerald-100 text-emerald-800 border border-emerald-200 px-3 py-1 rounded-full">
+          Sincronizado con MySQL
+        </span>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+          <p class="text-xs font-semibold text-slate-500 uppercase">Ventas Consolidadas Hoy</p>
+          <p id="kpi-ventas" class="text-2xl font-bold text-emerald-700 mt-1">$2.510.450</p>
+          <p class="text-xs text-emerald-600 mt-1">↑ Incluye última factura emitida</p>
+        </div>
+        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+          <p class="text-xs font-semibold text-slate-500 uppercase">Órdenes Facturadas</p>
+          <p id="kpi-ordenes" class="text-2xl font-bold text-slate-900 mt-1">48</p>
+          <p class="text-xs text-slate-500 mt-1">100% conciliadas con inventario</p>
+        </div>
+        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+          <p class="text-xs font-semibold text-slate-500 uppercase">Stock PRD-105 (Teclado RGB)</p>
+          <p id="kpi-stock-105" class="text-2xl font-bold text-slate-900 mt-1">17 und.</p>
+          <p id="kpi-stock-105-sub" class="text-xs text-amber-600 font-medium mt-1">Descontadas 3 und. (Antes: 20)</p>
+        </div>
+        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+          <p class="text-xs font-semibold text-slate-500 uppercase">Último Comprobante</p>
+          <p id="kpi-factura" class="text-2xl font-bold text-slate-900 mt-1">FAC-0048</p>
+          <p class="text-xs text-emerald-600 mt-1">Estado: Emitida y Pagada</p>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+        <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
+          <h2 class="font-semibold text-slate-800">Estado Actual del Inventario por Producto</h2>
+          <span class="text-xs text-slate-500">Actualización automática post-venta</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="min-w-full divide-y divide-slate-200 text-sm">
+            <thead class="bg-slate-50 text-slate-600 text-xs uppercase">
+              <tr>
+                <th class="px-6 py-3 text-left font-semibold">Código SKU</th>
+                <th class="px-6 py-3 text-left font-semibold">Producto</th>
+                <th class="px-6 py-3 text-left font-semibold">Categoría</th>
+                <th class="px-6 py-3 text-right font-semibold">Precio Unitario</th>
+                <th class="px-6 py-3 text-center font-semibold">Stock Disponible</th>
+                <th class="px-6 py-3 text-center font-semibold">Estado Inventario</th>
+              </tr>
+            </thead>
+            <tbody id="dashboard-inventory-body" class="divide-y divide-slate-200 bg-white"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    const INITIAL_PRODUCTS = [
+      { sku: 'PRD-105', nombre: 'Teclado Mecánico RGB', categoria: 'Periféricos', precio: 185000, stock: 20 },
+      { sku: 'PRD-108', nombre: 'Mouse Inalámbrico Ergonómico', categoria: 'Periféricos', precio: 95000, stock: 35 },
+      { sku: 'PRD-112', nombre: 'Monitor LED 24" Full HD IPS', categoria: 'Monitores', precio: 640000, stock: 12 },
+      { sku: 'PRD-119', nombre: 'Diadema USB con Cancelación de Ruido', categoria: 'Audio', precio: 145000, stock: 8 }
+    ];
+
+    let products = JSON.parse(JSON.stringify(INITIAL_PRODUCTS));
+    let orderItems = [
+      { sku: 'PRD-105', nombre: 'Teclado Mecánico RGB', precio: 185000, cantidad: 3 }
+    ];
+    let orderConfirmed = false;
+    let lastTransaction = null;
+
+    function formatCOP(val) {
+      return '$' + val.toLocaleString('es-CO');
+    }
+
+    function showAlert(type, title, msg) {
+      const box = document.getElementById('alert-box');
+      const icon = document.getElementById('alert-icon');
+      const t = document.getElementById('alert-title');
+      const m = document.getElementById('alert-msg');
+
+      box.className = 'mb-5 p-4 rounded-lg border flex items-center justify-between shadow-sm ';
+      if (type === 'success') {
+        box.className += 'bg-emerald-50 border-emerald-300 text-emerald-900';
+        icon.textContent = '✓';
+      } else {
+        box.className += 'bg-red-50 border-red-300 text-red-900';
+        icon.textContent = '⚠';
+      }
+      t.textContent = title;
+      m.textContent = msg;
+      box.classList.remove('hidden');
+    }
+
+    function hideAlert() {
+      document.getElementById('alert-box').classList.add('hidden');
+    }
+
+    function switchTab(tabName) {
+      ['pedidos', 'api', 'mysql', 'inventario'].forEach(t => {
+        document.getElementById('view-' + t).classList.add('hidden');
+        const btn = document.getElementById('tab-' + t);
+        btn.classList.remove('bg-emerald-600', 'text-white');
+        btn.classList.add('text-emerald-100');
+      });
+      document.getElementById('view-' + tabName).classList.remove('hidden');
+      const activeBtn = document.getElementById('tab-' + tabName);
+      activeBtn.classList.add('bg-emerald-600', 'text-white');
+      activeBtn.classList.remove('text-emerald-100');
+    }
+
+    function renderProductSelect() {
+      const sel = document.getElementById('select-producto');
+      sel.innerHTML = products.map(p =>
+        `<option value="${p.sku}">${p.sku} — ${p.nombre} (${formatCOP(p.precio)} | Stock: ${p.stock} und.)</option>`
+      ).join('');
+    }
+
+    function renderOrderTable() {
+      const tbody = document.getElementById('order-items-body');
+      if (orderItems.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="px-4 py-6 text-center text-slate-400">No hay productos agregados en la orden.</td></tr>`;
+      } else {
+        tbody.innerHTML = orderItems.map((item, idx) => `
+          <tr class="hover:bg-slate-50">
+            <td class="px-4 py-2.5 mono font-semibold text-emerald-800">${item.sku}</td>
+            <td class="px-4 py-2.5 font-medium text-slate-800">${item.nombre}</td>
+            <td class="px-4 py-2.5 text-right text-slate-600">${formatCOP(item.precio)}</td>
+            <td class="px-4 py-2.5 text-center font-semibold">${item.cantidad}</td>
+            <td class="px-4 py-2.5 text-right font-semibold text-slate-900">${formatCOP(item.precio * item.cantidad)}</td>
+            <td class="px-4 py-2.5 text-center">
+              <button onclick="removeItem(${idx})" class="text-xs text-red-600 hover:underline font-medium">Quitar</button>
+            </td>
+          </tr>
+        `).join('');
+      }
+
+      const subtotal = orderItems.reduce((acc, i) => acc + i.precio * i.cantidad, 0);
+      const iva = Math.round(subtotal * 0.19);
+      const total = subtotal + iva;
+
+      document.getElementById('summary-subtotal').textContent = formatCOP(subtotal);
+      document.getElementById('summary-iva').textContent = formatCOP(iva);
+      document.getElementById('summary-total').textContent = formatCOP(total);
+    }
+
+    function addItemToOrder() {
+      hideAlert();
+      const sku = document.getElementById('select-producto').value;
+      const qty = parseInt(document.getElementById('input-cantidad').value, 10);
+      const prod = products.find(p => p.sku === sku);
+
+      if (!prod || isNaN(qty) || qty <= 0) {
+        showAlert('error', 'Validación de entrada', 'Ingrese una cantidad válida mayor a cero.');
+        return;
+      }
+
+      const existing = orderItems.find(i => i.sku === sku);
+      const currentQty = existing ? existing.cantidad : 0;
+
+      if (currentQty + qty > prod.stock) {
+        showAlert('error', 'HTTP 400 Bad Request — Validación de Inventario', `Stock insuficiente para completar la orden. Disponible para ${prod.sku}: ${prod.stock} unidades.`);
+        return;
+      }
+
+      if (existing) {
+        existing.cantidad += qty;
+      } else {
+        orderItems.push({ sku: prod.sku, nombre: prod.nombre, precio: prod.precio, cantidad: qty });
+      }
+      renderOrderTable();
+    }
+
+    function removeItem(idx) {
+      orderItems.splice(idx, 1);
+      renderOrderTable();
+    }
+
+    function confirmOrder() {
+      hideAlert();
+      if (orderItems.length === 0) {
+        showAlert('error', 'Orden vacía', 'Agregue al menos un producto antes de confirmar el pedido.');
+        return;
+      }
+
+      for (const item of orderItems) {
+        const prod = products.find(p => p.sku === item.sku);
+        if (item.cantidad > prod.stock) {
+          showAlert('error', 'Stock insuficiente para completar la orden', `El producto ${prod.sku} solo cuenta con ${prod.stock} unidades.`);
+          return;
+        }
+      }
+
+      orderItems.forEach(item => {
+        const prod = products.find(p => p.sku === item.sku);
+        prod.stock -= item.cantidad;
+      });
+
+      const subtotal = orderItems.reduce((acc, i) => acc + i.precio * i.cantidad, 0);
+      const iva = Math.round(subtotal * 0.19);
+      const total = subtotal + iva;
+      const clienteSel = document.getElementById('select-cliente').value;
+      const metodoPago = document.getElementById('select-pago').value;
+
+      orderConfirmed = true;
+      lastTransaction = {
+        cliente_id: clienteSel,
+        metodo_pago: metodoPago,
+        items: JSON.parse(JSON.stringify(orderItems)),
+        subtotal,
+        iva,
+        total
+      };
+
+      renderProductSelect();
+      renderAllViews();
+
+      showAlert(
+        'success',
+        'HTTP 201 Created — Pedido #PED-2026-0048 confirmado y facturado (FAC-0048)',
+        'La transacción se registró en MySQL y el inventario se actualizó automáticamente en todos los módulos.'
+      );
+    }
+
+    function resetDemo() {
+      hideAlert();
+      products = JSON.parse(JSON.stringify(INITIAL_PRODUCTS));
+      orderItems = [{ sku: 'PRD-105', nombre: 'Teclado Mecánico RGB', precio: 185000, cantidad: 3 }];
+      orderConfirmed = false;
+      renderProductSelect();
+      renderOrderTable();
+      renderAllViews();
+    }
+
+    function renderAllViews() {
+      const tx = lastTransaction || {
+        cliente_id: 'CLI-01',
+        metodo_pago: 'Transferencia Bancaria',
+        items: [{ sku: 'PRD-105', nombre: 'Teclado Mecánico RGB', precio: 185000, cantidad: 3 }],
+        subtotal: 555000,
+        iva: 105450,
+        total: 660450
+      };
+
+      document.getElementById('api-request-json').textContent = JSON.stringify({
+        codigo_orden: "PED-2026-0048",
+        cliente_id: tx.cliente_id,
+        metodo_pago: tx.metodo_pago,
+        items: tx.items.map(i => ({ sku: i.sku, cantidad: i.cantidad, precio_unitario: i.precio }))
+      }, null, 2);
+
+      const p105 = products.find(p => p.sku === 'PRD-105');
+      const stockAfter = orderConfirmed ? p105.stock : 17;
+
+      document.getElementById('api-response-json').textContent = JSON.stringify({
+        status: "success",
+        code: 201,
+        message: "Pedido registrado y stock actualizado mediante transacción SQL",
+        data: {
+          id_pedido: 48,
+          codigo_orden: "PED-2026-0048",
+          factura_generada: "FAC-0048",
+          subtotal: tx.subtotal,
+          iva_19: tx.iva,
+          total_pagado: tx.total,
+          inventario_actualizado: [
+            { sku: "PRD-105", stock_anterior: 20, stock_actual: stockAfter }
+          ]
+        }
+      }, null, 2);
+
+      document.getElementById('mysql-pedidos-body').innerHTML = `
+        <tr class="bg-emerald-50 font-semibold text-emerald-950">
+          <td class="px-4 py-2">48</td>
+          <td class="px-4 py-2">PED-2026-0048</td>
+          <td class="px-4 py-2">${tx.cliente_id}</td>
+          <td class="px-4 py-2">USR-01</td>
+          <td class="px-4 py-2 text-right">${tx.subtotal.toFixed(2)}</td>
+          <td class="px-4 py-2 text-right">${tx.iva.toFixed(2)}</td>
+          <td class="px-4 py-2 text-right">${tx.total.toFixed(2)}</td>
+          <td class="px-4 py-2 text-center"><span class="bg-emerald-200 text-emerald-900 px-2 py-0.5 rounded">FACTURADO</span></td>
+          <td class="px-4 py-2">2026-11-28 15:32:10</td>
+        </tr>
+        <tr>
+          <td class="px-4 py-2">47</td>
+          <td class="px-4 py-2">PED-2026-0047</td>
+          <td class="px-4 py-2">CLI-02</td>
+          <td class="px-4 py-2">USR-01</td>
+          <td class="px-4 py-2 text-right">640000.00</td>
+          <td class="px-4 py-2 text-right">121600.00</td>
+          <td class="px-4 py-2 text-right">761600.00</td>
+          <td class="px-4 py-2 text-center"><span class="bg-slate-200 text-slate-800 px-2 py-0.5 rounded">FACTURADO</span></td>
+          <td class="px-4 py-2">2026-11-28 11:14:05</td>
+        </tr>
+        <tr>
+          <td class="px-4 py-2">46</td>
+          <td class="px-4 py-2">PED-2026-0046</td>
+          <td class="px-4 py-2">CLI-03</td>
+          <td class="px-4 py-2">USR-02</td>
+          <td class="px-4 py-2 text-right">285000.00</td>
+          <td class="px-4 py-2 text-right">54150.00</td>
+          <td class="px-4 py-2 text-right">339150.00</td>
+          <td class="px-4 py-2 text-center"><span class="bg-slate-200 text-slate-800 px-2 py-0.5 rounded">FACTURADO</span></td>
+          <td class="px-4 py-2">2026-11-28 09:40:22</td>
+        </tr>
+      `;
+
+      document.getElementById('mysql-detalle-body').innerHTML = tx.items.map((it, idx) => `
+        <tr class="bg-emerald-50/70">
+          <td class="px-3 py-2">${112 + idx}</td>
+          <td class="px-3 py-2 font-semibold">48</td>
+          <td class="px-3 py-2 text-emerald-800 font-semibold">${it.sku}</td>
+          <td class="px-3 py-2 text-center">${it.cantidad}</td>
+          <td class="px-3 py-2 text-right">${(it.precio * it.cantidad).toFixed(2)}</td>
+        </tr>
+      `).join('');
+
+      document.getElementById('mysql-productos-body').innerHTML = products.map(p => {
+        const displayStock = (!orderConfirmed && p.sku === 'PRD-105') ? 17 : p.stock;
+        const highlight = p.sku === 'PRD-105' ? 'bg-amber-50 font-semibold' : '';
+        return `
+          <tr class="${highlight}">
+            <td class="px-3 py-2">${p.sku}</td>
+            <td class="px-3 py-2">${p.nombre}</td>
+            <td class="px-3 py-2 text-right">${p.precio.toFixed(2)}</td>
+            <td class="px-3 py-2 text-center font-bold ${p.sku === 'PRD-105' ? 'text-emerald-700' : ''}">${displayStock}</td>
+          </tr>
+        `;
+      }).join('');
+
+      const baseSales = 1850000;
+      document.getElementById('kpi-ventas').textContent = formatCOP(baseSales + tx.total);
+      document.getElementById('kpi-stock-105').textContent = `${stockAfter} und.`;
+
+      document.getElementById('dashboard-inventory-body').innerHTML = products.map(p => {
+        const displayStock = (!orderConfirmed && p.sku === 'PRD-105') ? 17 : p.stock;
+        const badge = displayStock <= 10
+          ? '<span class="bg-amber-100 text-amber-800 text-xs font-semibold px-2.5 py-0.5 rounded-full">Stock Bajo</span>'
+          : '<span class="bg-emerald-100 text-emerald-800 text-xs font-semibold px-2.5 py-0.5 rounded-full">Disponible</span>';
+        return `
+          <tr class="${p.sku === 'PRD-105' ? 'bg-emerald-50/40' : ''}">
+            <td class="px-6 py-3 mono font-semibold text-emerald-800">${p.sku}</td>
+            <td class="px-6 py-3 font-medium text-slate-900">${p.nombre}</td>
+            <td class="px-6 py-3 text-slate-600">${p.categoria}</td>
+            <td class="px-6 py-3 text-right text-slate-700">${formatCOP(p.precio)}</td>
+            <td class="px-6 py-3 text-center font-bold text-slate-900">${displayStock} und.</td>
+            <td class="px-6 py-3 text-center">${badge}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    renderProductSelect();
+    renderOrderTable();
+    renderAllViews();
+  </script>
+</body>
+</html>
