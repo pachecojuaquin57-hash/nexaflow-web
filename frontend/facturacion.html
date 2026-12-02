@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Facturación y Reportes — NexaFlow Web</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+  <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+  <header class="barra-superior">
+    <a class="marca" href="menu.html"><span class="logo-isotipo" style="width:2rem;height:2rem;font-size:1rem;">N</span> NexaFlow Web</a>
+    <nav class="nav-principal" aria-label="Navegación principal">
+      <a href="menu.html">Menú</a>
+      <a href="pedidos.html">Módulo Comercial</a>
+      <a href="clientes.html">Clientes</a>
+      <a href="inventario.html">Inventario (SKU)</a>
+      <a href="facturacion.html" aria-current="page">Facturación y Reportes</a>
+      <a href="componentes.html">Guía UI</a>
+    </nav>
+    <a class="salir" href="index.html">Cerrar sesión</a>
+  </header>
+  <main class="contenedor">
+    <p class="migas"><a href="menu.html">Menú principal</a> / Facturación y Reportes</p>
+    <h1>Facturación y Reportes Consolidados</h1>
+    <div class="rejilla-cifras">
+      <div class="cifra"><span class="rotulo">Ventas Consolidadas</span><span class="valor">$2.510.450</span></div>
+      <div class="cifra"><span class="rotulo">Órdenes Facturadas</span><span class="valor">48</span></div>
+      <div class="cifra"><span class="rotulo">IVA Generado (19%)</span><span class="valor">$400.830</span></div>
+      <div class="cifra"><span class="rotulo">Último Comprobante</span><span class="valor mono">FAC-0048</span></div>
+    </div>
+    <div class="tabla-scroll">
+      <table>
+        <thead>
+          <tr><th>Orden</th><th>Cliente</th><th>Método Pago</th><th class="num">Subtotal</th><th class="num">IVA (19%)</th><th class="num">Total</th><th>Estado</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="mono"><strong>PED-2026-0048</strong></td><td>Distribuidora Sinú S.A.S.</td><td>Transferencia</td><td class="num">$555.000</td><td class="num">$105.450</td><td class="num"><strong>$660.450</strong></td><td><span class="etiqueta etiqueta-exito">FACTURADO</span></td></tr>
+          <tr><td class="mono">PED-2026-0047</td><td>Comercializadora Córdoba</td><td>Efectivo</td><td class="num">$640.000</td><td class="num">$121.600</td><td class="num">$761.600</td><td><span class="etiqueta etiqueta-aviso">PENDIENTE</span></td></tr>
+          <tr><td class="mono">PED-2026-0046</td><td>Inversiones Montería Tech</td><td>Crédito 30d</td><td class="num">$285.000</td><td class="num">$54.150</td><td class="num">$339.150</td><td><span class="etiqueta etiqueta-error">ANULADO</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </main>
+</body>
+</html>

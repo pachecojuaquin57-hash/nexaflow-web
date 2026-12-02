@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gestión de Clientes — NexaFlow Web</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+  <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+  <header class="barra-superior">
+    <a class="marca" href="menu.html"><span class="logo-isotipo" style="width:2rem;height:2rem;font-size:1rem;">N</span> NexaFlow Web</a>
+    <nav class="nav-principal" aria-label="Navegación principal">
+      <a href="menu.html">Menú</a>
+      <a href="pedidos.html">Módulo Comercial</a>
+      <a href="clientes.html" aria-current="page">Clientes</a>
+      <a href="inventario.html">Inventario (SKU)</a>
+      <a href="facturacion.html">Facturación y Reportes</a>
+      <a href="componentes.html">Guía UI</a>
+    </nav>
+    <a class="salir" href="index.html">Cerrar sesión</a>
+  </header>
+  <main class="contenedor">
+    <p class="migas"><a href="menu.html">Menú principal</a> / Gestión de Clientes</p>
+    <h1>Clientes Registrados</h1>
+    <div class="herramientas">
+      <div class="campo">
+        <label for="buscar-cli">Buscar por NIT, C.C. o Razón Social</label>
+        <input type="search" id="buscar-cli" placeholder="Ej. 900.412.889-1 o Distribuidora Sinú">
+      </div>
+      <button type="button" class="btn btn-primario">Buscar Cliente</button>
+    </div>
+    <div class="tabla-scroll">
+      <table>
+        <thead>
+          <tr><th>ID</th><th>Documento / NIT</th><th>Razón Social</th><th>Correo Electrónico</th><th>Teléfono</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="mono">CLI-01</td><td class="mono">900.412.889-1</td><td><strong>Distribuidora Sinú S.A.S.</strong></td><td>compras@distrisinu.com</td><td>3001234567</td></tr>
+          <tr><td class="mono">CLI-02</td><td class="mono">812.004.510-4</td><td><strong>Comercializadora Córdoba Ltda.</strong></td><td>contacto@comcordoba.com</td><td>3107654321</td></tr>
+          <tr><td class="mono">CLI-03</td><td class="mono">1.067.892.341</td><td><strong>Inversiones Montería Tech</strong></td><td>gerencia@monteriatech.co</td><td>3209876543</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </main>
+</body>
+</html>

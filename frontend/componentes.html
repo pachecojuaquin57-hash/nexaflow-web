@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sistema de Diseño y UI — NexaFlow Web</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+  <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+  <header class="barra-superior">
+    <a class="marca" href="menu.html"><span class="logo-isotipo" style="width:2rem;height:2rem;font-size:1rem;">N</span> NexaFlow Web</a>
+    <nav class="nav-principal" aria-label="Navegación principal">
+      <a href="menu.html">Menú</a>
+      <a href="pedidos.html">Módulo Comercial</a>
+      <a href="clientes.html">Clientes</a>
+      <a href="inventario.html">Inventario (SKU)</a>
+      <a href="facturacion.html">Facturación y Reportes</a>
+      <a href="componentes.html" aria-current="page">Guía UI</a>
+    </nav>
+    <a class="salir" href="index.html">Cerrar sesión</a>
+  </header>
+  <main class="contenedor">
+    <p class="migas"><a href="menu.html">Menú principal</a> / Sistema de Diseño y UI</p>
+    <h1>Sistema de Diseño y Componentes — NexaFlow Web</h1>
+    <h2>1. Paleta de Colores</h2>
+    <div class="paleta">
+      <div class="color-muestra"><div class="bloque" style="background:var(--color-tinta)"></div><span><strong>Tinta</strong><br>#0F172A<br><code>--color-tinta</code></span></div>
+      <div class="color-muestra"><div class="bloque" style="background:var(--color-barra)"></div><span><strong>Barra</strong><br>#064E3B<br><code>--color-barra</code></span></div>
+      <div class="color-muestra"><div class="bloque" style="background:var(--color-primario)"></div><span><strong>Primario</strong><br>#047857<br><code>--color-primario</code></span></div>
+      <div class="color-muestra"><div class="bloque" style="background:var(--color-acento)"></div><span><strong>Acento</strong><br>#10B981<br><code>--color-acento</code></span></div>
+      <div class="color-muestra"><div class="bloque" style="background:var(--color-aqua)"></div><span><strong>Aqua</strong><br>#ECFDF5<br><code>--color-aqua</code></span></div>
+      <div class="color-muestra"><div class="bloque" style="background:var(--color-exito)"></div><span><strong>Éxito</strong><br>#15803D<br><code>--color-exito</code></span></div>
+      <div class="color-muestra"><div class="bloque" style="background:var(--color-aviso)"></div><span><strong>Aviso</strong><br>#B45309<br><code>--color-aviso</code></span></div>
+      <div class="color-muestra"><div class="bloque" style="background:var(--color-error)"></div><span><strong>Error</strong><br>#B91C1C<br><code>--color-error</code></span></div>
+      <div class="color-muestra"><div class="bloque" style="background:var(--color-borde)"></div><span><strong>Borde</strong><br>#CBD5E1<br><code>--color-borde</code></span></div>
+      <div class="color-muestra"><div class="bloque" style="background:var(--color-fondo)"></div><span><strong>Fondo</strong><br>#F1F5F9<br><code>--color-fondo</code></span></div>
+    </div>
+
+    <h2>2. Escala Tipográfica (Inter / JetBrains Mono)</h2>
+    <div class="tarjeta escala-texto" style="margin-bottom:1.5rem;">
+      <p style="font-size:var(--texto-2xl); font-weight:700;">Título Principal Escritorio 34 px (--texto-2xl)</p>
+      <p style="font-size:var(--texto-xl); font-weight:700;">Título Móvil y KPI 26 px (--texto-xl)</p>
+      <p style="font-size:var(--texto-lg); font-weight:600;">Subtítulo de Sección 20 px (--texto-lg)</p>
+      <p style="font-size:var(--texto-base);">Texto base de párrafos y controles 16 px (--texto-base)</p>
+      <p style="font-size:var(--texto-sm);" class="mono">Código SKU: PRD-105 • Orden: PED-2026-0048 (15 px Mono)</p>
+    </div>
+
+    <h2>3. Botones y Etiquetas de Estado</h2>
+    <div class="muestra">
+      <button class="btn btn-primario">Primario</button>
+      <button class="btn btn-secundario">Secundario</button>
+      <button class="btn btn-peligro">Peligro</button>
+      <button class="btn btn-primario" disabled>Deshabilitado</button>
+      <span class="etiqueta etiqueta-exito">FACTURADO</span>
+      <span class="etiqueta etiqueta-aviso">PENDIENTE</span>
+      <span class="etiqueta etiqueta-error">ANULADO</span>
+    </div>
+
+    <h2>4. Estados de Campos de Formulario</h2>
+    <div class="tarjeta">
+      <div class="campo"><label for="f1">Campo Normal</label><input id="f1" type="text" placeholder="Escribe aquí..."></div>
+      <div class="campo es-valido"><label for="f2">Campo Válido</label><input id="f2" type="text" value="admin@nexaflow.com"></div>
+      <div class="campo es-invalido"><label for="f3">Campo Con Error</label><input id="f3" type="text" value="PRD-999"><p class="mensaje-error">Stock insuficiente para completar la orden.</p></div>
+    </div>
+  </main>
+</body>
+</html>

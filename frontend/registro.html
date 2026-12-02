@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Registro de Usuario — NexaFlow Web</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+  <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body class="fondo-acceso pantalla-acceso">
+  <main class="panel-acceso">
+    <div class="marca-acceso">
+      <div class="logo-isotipo">N</div>
+      <div>
+        <strong style="font-size:1.25rem; display:block; line-height:1.1;">NexaFlow <span style="color:var(--color-primario)">Web</span></strong>
+        <span class="ayuda">Registro en esquema nexaflow_db</span>
+      </div>
+    </div>
+    <h1>Crear cuenta de usuario</h1>
+    <form action="index.html" method="get">
+      <div class="campo">
+        <label for="nombre">Nombre completo</label>
+        <input type="text" id="nombre" name="nombre" value="Andrés Felipe Cabrales Vargas" placeholder="Ej. Andrés Felipe Cabrales Vargas" required>
+      </div>
+      <div class="campo">
+        <label for="correo">Correo electrónico corporativo</label>
+        <input type="email" id="correo" name="correo" value="vendedor@nexaflow.com" placeholder="vendedor@nexaflow.com" required>
+      </div>
+      <div class="campo">
+        <label for="rol">Rol en el sistema (ENUM)</label>
+        <select id="rol" name="rol" required>
+          <option value="" disabled>Selecciona un rol</option>
+          <option value="ADMIN" selected>ADMIN (Administrador del sistema)</option>
+          <option value="VENDEDOR">VENDEDOR (Módulo comercial y pedidos)</option>
+        </select>
+      </div>
+      <div class="campo">
+        <label for="clave">Contraseña</label>
+        <input type="password" id="clave" name="clave" value="Nexa2026*" minlength="8" required>
+        <p class="ayuda">Mínimo 8 caracteres (almacenada con hash bcrypt).</p>
+      </div>
+      <div class="acciones-doble">
+        <button type="submit" class="btn btn-primario">Registrar cuenta</button>
+        <a href="index.html" class="btn btn-secundario">Volver al ingreso</a>
+      </div>
+    </form>
+  </main>
+</body>
+</html>

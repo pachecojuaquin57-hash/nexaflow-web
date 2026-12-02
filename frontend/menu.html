@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Menú Principal — NexaFlow Web</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+  <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+  <header class="barra-superior">
+    <a class="marca" href="menu.html"><span class="logo-isotipo" style="width:2rem;height:2rem;font-size:1rem;">N</span> NexaFlow Web</a>
+    <nav class="nav-principal" aria-label="Navegación principal">
+      <a href="menu.html" aria-current="page">Menú</a>
+      <a href="pedidos.html">Módulo Comercial</a>
+      <a href="clientes.html">Clientes</a>
+      <a href="inventario.html">Inventario (SKU)</a>
+      <a href="facturacion.html">Facturación y Reportes</a>
+      <a href="componentes.html">Guía UI</a>
+    </nav>
+    <a class="salir" href="index.html">Cerrar sesión</a>
+  </header>
+  <main class="contenedor">
+    <h1>Panel Principal — NexaFlow Web</h1>
+    <p>Selecciona el módulo operativo del sistema integrado de gestión comercial, inventarios y pedidos.</p>
+    <div class="rejilla-modulos">
+      <a class="modulo" href="pedidos.html">
+        <h2>1. Módulo Comercial (Pedidos)</h2>
+        <p>Registra órdenes de pedido, selecciona clientes, calcula IVA (19%) y descuenta stock.</p>
+      </a>
+      <a class="modulo" href="clientes.html">
+        <h2>2. Gestión de Clientes</h2>
+        <p>Consulta terceros registrados por NIT/C.C., razón social y datos de contacto.</p>
+      </a>
+      <a class="modulo" href="inventario.html">
+        <h2>3. Catálogo e Inventario (SKU)</h2>
+        <p>Controla precios unitarios, existencias en bodega en tiempo real y alertas de stock bajo.</p>
+      </a>
+      <a class="modulo" href="facturacion.html">
+        <h2>4. Facturación y Reportes</h2>
+        <p>Consulta el historial de órdenes facturadas, IVA generado y métricas consolidadas.</p>
+      </a>
+      <a class="modulo" href="componentes.html">
+        <h2>5. Sistema de Diseño y UI</h2>
+        <p>Documentación visual de paleta esmeralda/slate, tipografía y 12 componentes reutilizables.</p>
+      </a>
+      <a class="modulo" href="mapa-navegacion.html">
+        <h2>6. Mapa de Navegación</h2>
+        <p>Arquitectura visual de rutas e interconexión entre pantallas del sistema.</p>
+      </a>
+    </div>
+  </main>
+</body>
+</html>

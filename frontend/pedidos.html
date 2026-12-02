@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Módulo Comercial — NexaFlow Web</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+  <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+  <header class="barra-superior">
+    <a class="marca" href="menu.html"><span class="logo-isotipo" style="width:2rem;height:2rem;font-size:1rem;">N</span> NexaFlow Web</a>
+    <nav class="nav-principal" aria-label="Navegación principal">
+      <a href="menu.html">Menú</a>
+      <a href="pedidos.html" aria-current="page">Módulo Comercial</a>
+      <a href="clientes.html">Clientes</a>
+      <a href="inventario.html">Inventario (SKU)</a>
+      <a href="facturacion.html">Facturación y Reportes</a>
+      <a href="componentes.html">Guía UI</a>
+    </nav>
+    <a class="salir" href="index.html">Cerrar sesión</a>
+  </header>
+  <main class="contenedor">
+    <p class="migas"><a href="menu.html">Menú principal</a> / Módulo Comercial</p>
+    <h1>Registro de Orden de Pedido <span class="etiqueta etiqueta-exito" style="vertical-align:middle;">#PED-2026-0048</span></h1>
+    <div class="tarjeta" style="margin-bottom:1.5rem;">
+      <div class="herramientas">
+        <div class="campo">
+          <label for="cliente">Cliente Registrado *</label>
+          <select id="cliente">
+            <option selected>NIT 900.412.889-1 — Distribuidora Sinú S.A.S.</option>
+            <option>NIT 812.004.510-4 — Comercializadora Córdoba Ltda.</option>
+            <option>C.C. 1.067.892.341 — Inversiones Montería Tech</option>
+          </select>
+        </div>
+        <div class="campo">
+          <label for="pago">Método de Pago</label>
+          <select id="pago">
+            <option selected>Transferencia Bancaria — Factura Electrónica</option>
+            <option>Efectivo — Contado</option>
+          </select>
+        </div>
+        <button type="button" class="btn btn-primario">Confirmar y Facturar</button>
+      </div>
+      <div class="tabla-scroll">
+        <table>
+          <thead>
+            <tr><th>SKU</th><th>Producto</th><th class="num">Precio Unit.</th><th class="num">Cantidad</th><th class="num">Subtotal</th><th>Estado Stock</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="mono"><strong>PRD-105</strong></td>
+              <td>Teclado Mecánico RGB</td>
+              <td class="num">$185.000</td>
+              <td class="num">3</td>
+              <td class="num"><strong>$555.000</strong></td>
+              <td><span class="etiqueta etiqueta-exito">Disponible (20 und.)</span></td>
+            </tr>
+            <tr>
+              <td class="mono"><strong>PRD-108</strong></td>
+              <td>Mouse Inalámbrico Ergonómico</td>
+              <td class="num">$95.000</td>
+              <td class="num">2</td>
+              <td class="num"><strong>$190.000</strong></td>
+              <td><span class="etiqueta etiqueta-exito">Disponible (35 und.)</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div style="margin-top:1rem; text-align:right; font-size:0.95rem;">
+        <p style="max-width:none; margin-bottom:4px;">Subtotal Neto: <strong>$745.000</strong></p>
+        <p style="max-width:none; margin-bottom:4px;">IVA (19%): <strong>$141.550</strong></p>
+        <p style="max-width:none; font-size:1.2rem; color:var(--color-primario);">Total a Pagar: <strong>$886.550</strong></p>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

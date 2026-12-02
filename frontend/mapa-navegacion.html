@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mapa de Navegación — NexaFlow Web</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+  <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+  <header class="barra-superior">
+    <a class="marca" href="menu.html"><span class="logo-isotipo" style="width:2rem;height:2rem;font-size:1rem;">N</span> NexaFlow Web</a>
+    <nav class="nav-principal" aria-label="Navegación principal">
+      <a href="menu.html">Menú</a>
+      <a href="pedidos.html">Módulo Comercial</a>
+      <a href="clientes.html">Clientes</a>
+      <a href="inventario.html">Inventario (SKU)</a>
+      <a href="facturacion.html">Facturación y Reportes</a>
+      <a href="componentes.html">Guía UI</a>
+    </nav>
+    <a class="salir" href="index.html">Cerrar sesión</a>
+  </header>
+  <main class="contenedor">
+    <p class="migas"><a href="menu.html">Menú principal</a> / Mapa de Navegación</p>
+    <h1>Arquitectura y Mapa de Navegación — NexaFlow Web</h1>
+    <p>Todas las vistas están enlazadas bidireccionalmente sin enlaces vacíos (<code>href="#"</code>).</p>
+    <div class="mapa-nav">
+      <div class="nodo-nav">
+        <strong>1. Inicio de Sesión</strong>
+        <code>index.html</code>
+        <p class="ayuda">Roles: ADMIN / VENDEDOR</p>
+      </div>
+      <div class="flecha-nav">⇄ Autenticación JWT / Registro ⇄</div>
+      <div class="nodo-nav">
+        <strong>2. Registro de Usuario</strong>
+        <code>registro.html</code>
+        <p class="ayuda">Tabla: usuarios</p>
+      </div>
+
+      <div></div>
+      <div class="flecha-nav">↓ Ingreso Exitoso / Cerrar Sesión ↑</div>
+      <div></div>
+
+      <div></div>
+      <div class="nodo-nav principal">
+        <strong>3. Panel Principal (Menú)</strong>
+        <code>menu.html</code>
+        <p style="font-size:0.75rem; margin:4px 0 0; color:#d1fae5;">Hub central de módulos</p>
+      </div>
+      <div></div>
+
+      <div class="nodo-nav">
+        <strong>Módulo Comercial</strong>
+        <code>pedidos.html</code>
+        <p class="ayuda">Órdenes e IVA 19%</p>
+      </div>
+      <div class="nodo-nav">
+        <strong>Gestión de Clientes</strong>
+        <code>clientes.html</code>
+        <p class="ayuda">NIT / C.C. y contacto</p>
+      </div>
+      <div class="nodo-nav">
+        <strong>Inventario (SKU)</strong>
+        <code>inventario.html</code>
+        <p class="ayuda">Stock en tiempo real</p>
+      </div>
+
+      <div class="nodo-nav">
+        <strong>Facturación y Reportes</strong>
+        <code>facturacion.html</code>
+        <p class="ayuda">KPIs e historial</p>
+      </div>
+      <div class="nodo-nav">
+        <strong>Sistema de Diseño UI</strong>
+        <code>componentes.html</code>
+        <p class="ayuda">12 componentes CSS</p>
+      </div>
+      <div class="nodo-nav">
+        <strong>Mapa de Navegación</strong>
+        <code>mapa-navegacion.html</code>
+        <p class="ayuda">Diagrama de rutas</p>
+      </div>
+    </div>
+  </main>
+</body>
+</html>
