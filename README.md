@@ -88,7 +88,7 @@ JWT_EXPIRES_IN=8h
 
 ### Paso 1: Clonar el repositorio
 ```bash
-git clone [https://github.com/pachecojuaquin57-hash/nexaflow-web.git](https://github.com/pachecojuaquin57-hash/nexaflow-web.git)
+git clone https://github.com/pachecojuaquin57-hash/nexaflow-web
 cd nexaflow-web
 ```
 
