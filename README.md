@@ -2,7 +2,7 @@
 
 Aplicación web cliente-servidor desarrollada bajo arquitectura API REST para centralizar el catálogo de productos, administrar clientes, procesar órdenes de pedido con cálculo automático de IVA (19%) y gestionar la facturación electrónica.
 
-> Evidencias SENA ADSO: `GA6_220501096_AA1_EV02_IV0` (Integración) y `GA6_220501096_AA2_EV02_ITC` (Estructura de BD NoSQL `nexaflow_db`)
+> Evidencias SENA ADSO: `GA8_220501096_AA1_EV02_IVO` (Integración) y `GA6_220501096_AA2_EV02_ITC` (Estructura de BD NoSQL `nexaflow_db`)
 > Rama / Versión evaluable: `main` (`v1.0.0-integracion`)
 > Autor: Andrés Felipe Cabrales Vargas
 
