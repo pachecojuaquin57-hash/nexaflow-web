@@ -16,11 +16,12 @@
       <div class="logo-isotipo">N</div>
       <div>
         <strong style="font-size:1.25rem; display:block; line-height:1.1;">NexaFlow <span style="color:var(--color-primario)">Web</span></strong>
-        <span class="ayuda">Gestión Comercial e Inventarios • v1.0.0</span>
+        <span class="ayuda">Gestión Comercial e Inventarios • v1.1.0</span>
       </div>
     </div>
     <h1>Iniciar sesión</h1>
-    <form action="menu.html" method="get">
+    <div id="login-alerta" style="display:none;"></div>
+    <form id="form-login">
       <fieldset class="selector-rol">
         <legend>Ingresar como</legend>
         <label><input type="radio" name="rol" value="ADMIN" checked> Administrador</label>
@@ -32,18 +33,55 @@
       </div>
       <div class="campo">
         <label for="clave">Contraseña</label>
-        <input type="password" id="clave" name="clave" value="12345678" autocomplete="current-password" required>
+        <input type="password" id="clave" name="clave" value="Nexa2026*" autocomplete="current-password" required>
       </div>
       <div class="campo-check">
         <input type="checkbox" id="recordarme" name="recordarme" checked>
         <label for="recordarme">Mantener sesión JWT activa</label>
       </div>
       <div class="acciones-doble">
-        <button type="submit" class="btn btn-primario">Ingresar</button>
+        <button type="submit" id="btn-ingresar" class="btn btn-primario">Ingresar</button>
         <a href="registro.html" class="btn btn-secundario">Registrar usuario</a>
       </div>
     </form>
     <p class="pie-panel">© 2026 NexaFlow Web — Proyecto Formativo SENA ADSO (Ficha 3336249).</p>
   </main>
+  <script src="js/api.js"></script>
+  <script>
+    document.querySelectorAll('input[name="rol"]').forEach((radio) => {
+      radio.addEventListener('change', (e) => {
+        const correoInput = document.getElementById('correo');
+        if (e.target.value === 'VENDEDOR' && correoInput.value === 'admin@nexaflow.com') {
+          correoInput.value = 'vendedor@nexaflow.com';
+        } else if (e.target.value === 'ADMIN' && correoInput.value === 'vendedor@nexaflow.com') {
+          correoInput.value = 'admin@nexaflow.com';
+        }
+      });
+    });
+
+    document.getElementById('form-login').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('btn-ingresar');
+      const rol = document.querySelector('input[name="rol"]:checked')?.value;
+      const correo = document.getElementById('correo').value.trim();
+      const clave = document.getElementById('clave').value;
+
+      btn.disabled = true;
+      btn.textContent = 'Validando...';
+
+      try {
+        const res = await apiFetch('/auth/login', {
+          method: 'POST',
+          body: JSON.stringify({ correo, clave, rol })
+        });
+        setSession(res.token, res.user);
+        window.location.href = 'menu.html';
+      } catch (err) {
+        showAlert('login-alerta', err.message, 'error');
+        btn.disabled = false;
+        btn.textContent = 'Ingresar';
+      }
+    });
+  </script>
 </body>
 </html>

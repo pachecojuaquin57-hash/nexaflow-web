@@ -17,33 +17,62 @@
       </div>
     </div>
     <h1>Crear cuenta de usuario</h1>
-    <form action="index.html" method="get">
+    <div id="registro-alerta" style="display:none;"></div>
+    <form id="form-registro">
       <div class="campo">
         <label for="nombre">Nombre completo</label>
-        <input type="text" id="nombre" name="nombre" value="Andrés Felipe Cabrales Vargas" placeholder="Ej. Andrés Felipe Cabrales Vargas" required>
+        <input type="text" id="nombre" name="nombre" placeholder="Ej. Andrés Felipe Cabrales Vargas" required>
       </div>
       <div class="campo">
         <label for="correo">Correo electrónico corporativo</label>
-        <input type="email" id="correo" name="correo" value="vendedor@nexaflow.com" placeholder="vendedor@nexaflow.com" required>
+        <input type="email" id="correo" name="correo" placeholder="usuario@nexaflow.com" required>
       </div>
       <div class="campo">
         <label for="rol">Rol en el sistema (ENUM)</label>
         <select id="rol" name="rol" required>
           <option value="" disabled>Selecciona un rol</option>
-          <option value="ADMIN" selected>ADMIN (Administrador del sistema)</option>
-          <option value="VENDEDOR">VENDEDOR (Módulo comercial y pedidos)</option>
+          <option value="VENDEDOR" selected>VENDEDOR (Módulo comercial y pedidos)</option>
+          <option value="ADMIN">ADMIN (Administrador del sistema)</option>
         </select>
       </div>
       <div class="campo">
         <label for="clave">Contraseña</label>
-        <input type="password" id="clave" name="clave" value="Nexa2026*" minlength="8" required>
+        <input type="password" id="clave" name="clave" minlength="8" placeholder="Mínimo 8 caracteres" required>
         <p class="ayuda">Mínimo 8 caracteres (almacenada con hash bcrypt).</p>
       </div>
       <div class="acciones-doble">
-        <button type="submit" class="btn btn-primario">Registrar cuenta</button>
+        <button type="submit" id="btn-registrar" class="btn btn-primario">Registrar cuenta</button>
         <a href="index.html" class="btn btn-secundario">Volver al ingreso</a>
       </div>
     </form>
   </main>
+  <script src="js/api.js"></script>
+  <script>
+    document.getElementById('form-registro').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('btn-registrar');
+      btn.disabled = true;
+      btn.textContent = 'Registrando...';
+
+      try {
+        const payload = {
+          nombre: document.getElementById('nombre').value.trim(),
+          correo: document.getElementById('correo').value.trim(),
+          rol: document.getElementById('rol').value,
+          clave: document.getElementById('clave').value
+        };
+        const res = await apiFetch('/auth/register', {
+          method: 'POST',
+          body: JSON.stringify(payload)
+        });
+        showAlert('registro-alerta', `${res.message} Redirigiendo al inicio de sesión...`, 'exito');
+        setTimeout(() => { window.location.href = 'index.html'; }, 1200);
+      } catch (err) {
+        showAlert('registro-alerta', err.message, 'error');
+        btn.disabled = false;
+        btn.textContent = 'Registrar cuenta';
+      }
+    });
+  </script>
 </body>
 </html>

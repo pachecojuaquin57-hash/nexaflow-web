@@ -23,25 +23,109 @@
   <main class="contenedor">
     <p class="migas"><a href="menu.html">Menú principal</a> / Gestión de Clientes</p>
     <h1>Clientes Registrados</h1>
+    <div id="clientes-alerta" style="display:none;"></div>
+
     <div class="herramientas">
       <div class="campo">
         <label for="buscar-cli">Buscar por NIT, C.C. o Razón Social</label>
         <input type="search" id="buscar-cli" placeholder="Ej. 900.412.889-1 o Distribuidora Sinú">
       </div>
-      <button type="button" class="btn btn-primario">Buscar Cliente</button>
+      <button type="button" id="btn-buscar-cli" class="btn btn-primario">Buscar Cliente</button>
     </div>
-    <div class="tabla-scroll">
+
+    <div class="tabla-scroll" style="margin-bottom:1.5rem;">
       <table>
         <thead>
           <tr><th>ID</th><th>Documento / NIT</th><th>Razón Social</th><th>Correo Electrónico</th><th>Teléfono</th></tr>
         </thead>
-        <tbody>
-          <tr><td class="mono">CLI-01</td><td class="mono">900.412.889-1</td><td><strong>Distribuidora Sinú S.A.S.</strong></td><td>compras@distrisinu.com</td><td>3001234567</td></tr>
-          <tr><td class="mono">CLI-02</td><td class="mono">812.004.510-4</td><td><strong>Comercializadora Córdoba Ltda.</strong></td><td>contacto@comcordoba.com</td><td>3107654321</td></tr>
-          <tr><td class="mono">CLI-03</td><td class="mono">1.067.892.341</td><td><strong>Inversiones Montería Tech</strong></td><td>gerencia@monteriatech.co</td><td>3209876543</td></tr>
+        <tbody id="tabla-clientes">
+          <tr><td colspan="5">Cargando clientes desde la API...</td></tr>
         </tbody>
       </table>
     </div>
+
+    <section class="tarjeta">
+      <h2>Registrar Nuevo Cliente</h2>
+      <form id="form-nuevo-cliente" class="herramientas" style="margin-top:0.75rem;">
+        <div class="campo">
+          <label for="cli-doc">Documento / NIT *</label>
+          <input type="text" id="cli-doc" placeholder="Ej. 901.234.567-8" required>
+        </div>
+        <div class="campo">
+          <label for="cli-razon">Razón Social *</label>
+          <input type="text" id="cli-razon" placeholder="Ej. Tecnología del Caribe S.A.S." required>
+        </div>
+        <div class="campo">
+          <label for="cli-correo">Correo Electrónico</label>
+          <input type="email" id="cli-correo" placeholder="compras@empresa.com">
+        </div>
+        <div class="campo">
+          <label for="cli-tel">Teléfono</label>
+          <input type="text" id="cli-tel" placeholder="3001112233">
+        </div>
+        <button type="submit" class="btn btn-primario">Guardar Cliente</button>
+      </form>
+    </section>
   </main>
+  <script src="js/api.js"></script>
+  <script>
+    initHeaderSession();
+
+    async function cargarClientes(q = '') {
+      const tbody = document.getElementById('tabla-clientes');
+      try {
+        const endpoint = q ? `/clientes?q=${encodeURIComponent(q)}` : '/clientes';
+        const res = await apiFetch(endpoint);
+        if (!res.data || res.data.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="5">No se encontraron clientes con ese criterio.</td></tr>';
+          return;
+        }
+        tbody.innerHTML = res.data.map((c) => `
+          <tr>
+            <td class="mono">${c.cliente_id}</td>
+            <td class="mono">${c.documento}</td>
+            <td><strong>${c.razon_social}</strong></td>
+            <td>${c.correo || '—'}</td>
+            <td>${c.telefono || '—'}</td>
+          </tr>
+        `).join('');
+      } catch (err) {
+        showAlert('clientes-alerta', err.message, 'error');
+      }
+    }
+
+    document.getElementById('btn-buscar-cli').addEventListener('click', () => {
+      cargarClientes(document.getElementById('buscar-cli').value.trim());
+    });
+
+    document.getElementById('buscar-cli').addEventListener('keyup', (e) => {
+      if (e.key === 'Enter') {
+        cargarClientes(e.target.value.trim());
+      }
+    });
+
+    document.getElementById('form-nuevo-cliente').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      try {
+        const payload = {
+          documento: document.getElementById('cli-doc').value.trim(),
+          razon_social: document.getElementById('cli-razon').value.trim(),
+          correo: document.getElementById('cli-correo').value.trim(),
+          telefono: document.getElementById('cli-tel').value.trim()
+        };
+        const res = await apiFetch('/clientes', {
+          method: 'POST',
+          body: JSON.stringify(payload)
+        });
+        showAlert('clientes-alerta', `Cliente ${res.data.cliente_id} (${res.data.razon_social}) registrado.`, 'exito');
+        e.target.reset();
+        cargarClientes();
+      } catch (err) {
+        showAlert('clientes-alerta', err.message, 'error');
+      }
+    });
+
+    cargarClientes();
+  </script>
 </body>
 </html>

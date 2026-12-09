@@ -22,57 +22,192 @@
   </header>
   <main class="contenedor">
     <p class="migas"><a href="menu.html">Menú principal</a> / Módulo Comercial</p>
-    <h1>Registro de Orden de Pedido <span class="etiqueta etiqueta-exito" style="vertical-align:middle;">#PED-2026-0048</span></h1>
+    <h1>Registro de Orden de Pedido <span id="badge-orden" class="etiqueta etiqueta-exito" style="vertical-align:middle;">Nueva Orden</span></h1>
+    <div id="pedidos-alerta" style="display:none;"></div>
+
     <div class="tarjeta" style="margin-bottom:1.5rem;">
       <div class="herramientas">
         <div class="campo">
           <label for="cliente">Cliente Registrado *</label>
-          <select id="cliente">
-            <option selected>NIT 900.412.889-1 — Distribuidora Sinú S.A.S.</option>
-            <option>NIT 812.004.510-4 — Comercializadora Córdoba Ltda.</option>
-            <option>C.C. 1.067.892.341 — Inversiones Montería Tech</option>
-          </select>
+          <select id="cliente"></select>
         </div>
         <div class="campo">
           <label for="pago">Método de Pago</label>
           <select id="pago">
-            <option selected>Transferencia Bancaria — Factura Electrónica</option>
-            <option>Efectivo — Contado</option>
+            <option value="Transferencia" selected>Transferencia Bancaria — Factura Electrónica</option>
+            <option value="Efectivo">Efectivo — Contado</option>
+            <option value="Crédito 30d">Crédito 30 días</option>
           </select>
         </div>
-        <button type="button" class="btn btn-primario">Confirmar y Facturar</button>
+        <button type="button" id="btn-confirmar" class="btn btn-primario">Confirmar y Facturar</button>
       </div>
+
+      <div class="herramientas" style="margin-top:0.5rem; margin-bottom:1rem;">
+        <div class="campo">
+          <label for="select-producto">Agregar Producto del Catálogo</label>
+          <select id="select-producto"></select>
+        </div>
+        <div class="campo" style="max-width:140px;">
+          <label for="cantidad-producto">Cantidad</label>
+          <input type="number" id="cantidad-producto" min="1" step="1" value="1">
+        </div>
+        <button type="button" id="btn-agregar-item" class="btn btn-secundario">Añadir ítem</button>
+      </div>
+
       <div class="tabla-scroll">
         <table>
           <thead>
-            <tr><th>SKU</th><th>Producto</th><th class="num">Precio Unit.</th><th class="num">Cantidad</th><th class="num">Subtotal</th><th>Estado Stock</th></tr>
+            <tr><th>SKU</th><th>Producto</th><th class="num">Precio Unit.</th><th class="num">Cantidad</th><th class="num">Subtotal</th><th>Estado Stock</th><th>Acción</th></tr>
           </thead>
-          <tbody>
-            <tr>
-              <td class="mono"><strong>PRD-105</strong></td>
-              <td>Teclado Mecánico RGB</td>
-              <td class="num">$185.000</td>
-              <td class="num">3</td>
-              <td class="num"><strong>$555.000</strong></td>
-              <td><span class="etiqueta etiqueta-exito">Disponible (20 und.)</span></td>
-            </tr>
-            <tr>
-              <td class="mono"><strong>PRD-108</strong></td>
-              <td>Mouse Inalámbrico Ergonómico</td>
-              <td class="num">$95.000</td>
-              <td class="num">2</td>
-              <td class="num"><strong>$190.000</strong></td>
-              <td><span class="etiqueta etiqueta-exito">Disponible (35 und.)</span></td>
-            </tr>
-          </tbody>
+          <tbody id="tabla-items"></tbody>
         </table>
       </div>
       <div style="margin-top:1rem; text-align:right; font-size:0.95rem;">
-        <p style="max-width:none; margin-bottom:4px;">Subtotal Neto: <strong>$745.000</strong></p>
-        <p style="max-width:none; margin-bottom:4px;">IVA (19%): <strong>$141.550</strong></p>
-        <p style="max-width:none; font-size:1.2rem; color:var(--color-primario);">Total a Pagar: <strong>$886.550</strong></p>
+        <p style="max-width:none; margin-bottom:4px;">Subtotal Neto: <strong id="lbl-subtotal">$0</strong></p>
+        <p style="max-width:none; margin-bottom:4px;">IVA (19%): <strong id="lbl-iva">$0</strong></p>
+        <p style="max-width:none; font-size:1.2rem; color:var(--color-primario);">Total a Pagar: <strong id="lbl-total">$0</strong></p>
       </div>
     </div>
   </main>
+  <script src="js/api.js"></script>
+  <script>
+    initHeaderSession();
+
+    let catalogoProductos = [];
+    let carrito = [];
+
+    function renderCarrito() {
+      const tbody = document.getElementById('tabla-items');
+      if (carrito.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7">Agrega al menos un producto para registrar el pedido.</td></tr>';
+        document.getElementById('lbl-subtotal').textContent = '$0';
+        document.getElementById('lbl-iva').textContent = '$0';
+        document.getElementById('lbl-total').textContent = '$0';
+        return;
+      }
+
+      let subtotal = 0;
+      tbody.innerHTML = carrito.map((item, idx) => {
+        const subLinea = Number(item.precio) * Number(item.cantidad);
+        subtotal += subLinea;
+        const stockOk = item.stock >= item.cantidad;
+        return `
+          <tr>
+            <td class="mono"><strong>${item.sku}</strong></td>
+            <td>${item.nombre}</td>
+            <td class="num">${formatCOP(item.precio)}</td>
+            <td class="num">${item.cantidad}</td>
+            <td class="num"><strong>${formatCOP(subLinea)}</strong></td>
+            <td><span class="etiqueta ${stockOk ? 'etiqueta-exito' : 'etiqueta-error'}">${stockOk ? `Disponible (${item.stock} und.)` : `Insuficiente (${item.stock})`}</span></td>
+            <td><button type="button" class="btn btn-secundario btn-pequeno" onclick="quitarItem(${idx})">Quitar</button></td>
+          </tr>
+        `;
+      }).join('');
+
+      const iva = Math.round(subtotal * 0.19);
+      const total = subtotal + iva;
+      document.getElementById('lbl-subtotal').textContent = formatCOP(subtotal);
+      document.getElementById('lbl-iva').textContent = formatCOP(iva);
+      document.getElementById('lbl-total').textContent = formatCOP(total);
+    }
+
+    function quitarItem(index) {
+      carrito.splice(index, 1);
+      renderCarrito();
+    }
+
+    async function cargarDatosIniciales() {
+      try {
+        const [cliRes, prodRes] = await Promise.all([
+          apiFetch('/clientes'),
+          apiFetch('/productos')
+        ]);
+
+        const selCli = document.getElementById('cliente');
+        selCli.innerHTML = (cliRes.data || []).map((c) =>
+          `<option value="${c.cliente_id}">${c.documento} — ${c.razon_social}</option>`
+        ).join('');
+
+        catalogoProductos = prodRes.data || [];
+        const selProd = document.getElementById('select-producto');
+        selProd.innerHTML = catalogoProductos.map((p) =>
+          `<option value="${p.sku}">${p.sku} — ${p.nombre} (${formatCOP(p.precio)} | Stock: ${p.stock})</option>`
+        ).join('');
+
+        const params = new URLSearchParams(window.location.search);
+        const skuParam = params.get('sku');
+        if (skuParam) {
+          const found = catalogoProductos.find((p) => p.sku === skuParam.toUpperCase());
+          if (found) {
+            selProd.value = found.sku;
+            carrito = [{ ...found, cantidad: 1 }];
+          }
+        } else if (catalogoProductos.length > 0 && carrito.length === 0) {
+          carrito = [{ ...catalogoProductos[0], cantidad: 1 }];
+        }
+        renderCarrito();
+      } catch (err) {
+        showAlert('pedidos-alerta', err.message, 'error');
+      }
+    }
+
+    document.getElementById('btn-agregar-item').addEventListener('click', () => {
+      const sku = document.getElementById('select-producto').value;
+      const cantidad = Number(document.getElementById('cantidad-producto').value);
+      if (!Number.isInteger(cantidad) || cantidad <= 0) {
+        showAlert('pedidos-alerta', 'La cantidad debe ser un número entero positivo.', 'error');
+        return;
+      }
+      const prod = catalogoProductos.find((p) => p.sku === sku);
+      if (!prod) return;
+
+      const existente = carrito.find((i) => i.sku === sku);
+      if (existente) {
+        existente.cantidad += cantidad;
+      } else {
+        carrito.push({ ...prod, cantidad });
+      }
+      renderCarrito();
+    });
+
+    document.getElementById('btn-confirmar').addEventListener('click', async () => {
+      if (carrito.length === 0) {
+        showAlert('pedidos-alerta', 'Debe agregar al menos un producto al pedido.', 'error');
+        return;
+      }
+      const btn = document.getElementById('btn-confirmar');
+      btn.disabled = true;
+      btn.textContent = 'Procesando...';
+
+      try {
+        const payload = {
+          cliente_id: document.getElementById('cliente').value,
+          metodo_pago: document.getElementById('pago').value,
+          items: carrito.map((i) => ({ sku: i.sku, cantidad: i.cantidad }))
+        };
+
+        const res = await apiFetch('/pedidos', {
+          method: 'POST',
+          body: JSON.stringify(payload)
+        });
+
+        document.getElementById('badge-orden').textContent = `#${res.data.codigo_orden}`;
+        showAlert(
+          'pedidos-alerta',
+          `Orden ${res.data.codigo_orden} (${res.data.codigo_factura}) facturada por ${formatCOP(res.data.total_pagado)}. Stock actualizado.`,
+          'exito'
+        );
+        carrito = [];
+        await cargarDatosIniciales();
+      } catch (err) {
+        showAlert('pedidos-alerta', err.message, 'error');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Confirmar y Facturar';
+      }
+    });
+
+    cargarDatosIniciales();
+  </script>
 </body>
 </html>

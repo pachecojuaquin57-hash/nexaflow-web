@@ -23,36 +23,125 @@
   <main class="contenedor">
     <p class="migas"><a href="menu.html">Menú principal</a> / Catálogo e Inventario</p>
     <h1>Catálogo e Inventario en Tiempo Real</h1>
-    <div class="rejilla-productos">
-      <article class="producto">
-        <span class="sku-badge">PRD-105 • Periféricos</span>
-        <h2>Teclado Mecánico RGB</h2>
-        <p class="precio">$185.000</p>
-        <p><span class="etiqueta etiqueta-exito">Stock: 17 und.</span></p>
-        <a href="pedidos.html" class="btn btn-secundario btn-pequeno btn-bloque">Añadir a pedido</a>
-      </article>
-      <article class="producto">
-        <span class="sku-badge">PRD-108 • Periféricos</span>
-        <h2>Mouse Inalámbrico Ergonómico</h2>
-        <p class="precio">$95.000</p>
-        <p><span class="etiqueta etiqueta-exito">Stock: 35 und.</span></p>
-        <a href="pedidos.html" class="btn btn-secundario btn-pequeno btn-bloque">Añadir a pedido</a>
-      </article>
-      <article class="producto">
-        <span class="sku-badge">PRD-112 • Monitores</span>
-        <h2>Monitor LED 24" Full HD IPS</h2>
-        <p class="precio">$640.000</p>
-        <p><span class="etiqueta etiqueta-exito">Stock: 12 und.</span></p>
-        <a href="pedidos.html" class="btn btn-secundario btn-pequeno btn-bloque">Añadir a pedido</a>
-      </article>
-      <article class="producto">
-        <span class="sku-badge">PRD-119 • Audio</span>
-        <h2>Diadema USB Cancelación Ruido</h2>
-        <p class="precio">$145.000</p>
-        <p><span class="etiqueta etiqueta-aviso">Stock Bajo: 8 und.</span></p>
-        <a href="pedidos.html" class="btn btn-secundario btn-pequeno btn-bloque">Añadir a pedido</a>
-      </article>
+    <div id="inv-alerta" style="display:none;"></div>
+
+    <div class="herramientas">
+      <div class="campo">
+        <label for="buscar-prod">Filtrar por SKU, Nombre o Categoría</label>
+        <input type="search" id="buscar-prod" placeholder="Ej. PRD-105 o Periféricos">
+      </div>
+      <button type="button" id="btn-buscar-prod" class="btn btn-primario">Filtrar</button>
     </div>
+
+    <div id="rejilla-productos" class="rejilla-productos" style="margin-bottom:1.5rem;">
+      <p>Cargando inventario desde la API...</p>
+    </div>
+
+    <section id="panel-admin-producto" class="tarjeta" style="display:none;">
+      <h2>Gestión de Catálogo (Solo Administrador)</h2>
+      <form id="form-nuevo-producto" class="herramientas" style="margin-top:0.75rem;">
+        <div class="campo">
+          <label for="prod-sku">SKU *</label>
+          <input type="text" id="prod-sku" placeholder="Ej. PRD-125" required>
+        </div>
+        <div class="campo">
+          <label for="prod-nombre">Nombre del Producto *</label>
+          <input type="text" id="prod-nombre" placeholder="Ej. SSD NVMe 1TB" required>
+        </div>
+        <div class="campo">
+          <label for="prod-cat">Categoría *</label>
+          <input type="text" id="prod-cat" placeholder="Ej. Almacenamiento" required>
+        </div>
+        <div class="campo">
+          <label for="prod-precio">Precio Unitario (COP) *</label>
+          <input type="number" id="prod-precio" min="1" step="100" placeholder="280000" required>
+        </div>
+        <div class="campo">
+          <label for="prod-stock">Stock Inicial *</label>
+          <input type="number" id="prod-stock" min="0" step="1" placeholder="15" required>
+        </div>
+        <button type="submit" class="btn btn-primario">Agregar Producto</button>
+      </form>
+    </section>
   </main>
+  <script src="js/api.js"></script>
+  <script>
+    const user = initHeaderSession();
+    if (user && user.rol === 'ADMIN') {
+      document.getElementById('panel-admin-producto').style.display = 'block';
+    }
+
+    async function cargarProductos(q = '') {
+      const contenedor = document.getElementById('rejilla-productos');
+      try {
+        const endpoint = q ? `/productos?q=${encodeURIComponent(q)}` : '/productos';
+        const res = await apiFetch(endpoint);
+        if (!res.data || res.data.length === 0) {
+          contenedor.innerHTML = '<p>No hay productos que coincidan con el filtro.</p>';
+          return;
+        }
+        contenedor.innerHTML = res.data.map((p) => {
+          const badgeClass = p.stock === 0 ? 'etiqueta-error' : (p.stock <= 10 ? 'etiqueta-aviso' : 'etiqueta-exito');
+          const badgeText = p.stock === 0 ? 'Agotado (0 und.)' : (p.stock <= 10 ? `Stock Bajo: ${p.stock} und.` : `Stock: ${p.stock} und.`);
+          const adminBtns = user && user.rol === 'ADMIN'
+            ? `<button type="button" class="btn btn-secundario btn-pequeno btn-bloque" style="margin-top:0.5rem;" onclick="reabastecer('${p.sku}', ${p.stock})">+5 Stock (Admin)</button>`
+            : '';
+          return `
+            <article class="producto">
+              <span class="sku-badge">${p.sku} • ${p.categoria}</span>
+              <h2>${p.nombre}</h2>
+              <p class="precio">${formatCOP(p.precio)}</p>
+              <p><span class="etiqueta ${badgeClass}">${badgeText}</span></p>
+              <a href="pedidos.html?sku=${encodeURIComponent(p.sku)}" class="btn btn-secundario btn-pequeno btn-bloque">Añadir a pedido</a>
+              ${adminBtns}
+            </article>
+          `;
+        }).join('');
+      } catch (err) {
+        showAlert('inv-alerta', err.message, 'error');
+      }
+    }
+
+    async function reabastecer(sku, stockActual) {
+      try {
+        await apiFetch(`/productos/${encodeURIComponent(sku)}`, {
+          method: 'PUT',
+          body: JSON.stringify({ stock: Number(stockActual) + 5 })
+        });
+        showAlert('inv-alerta', `Stock de ${sku} actualizado a ${Number(stockActual) + 5} unidades.`, 'exito');
+        cargarProductos(document.getElementById('buscar-prod').value.trim());
+      } catch (err) {
+        showAlert('inv-alerta', err.message, 'error');
+      }
+    }
+
+    document.getElementById('btn-buscar-prod').addEventListener('click', () => {
+      cargarProductos(document.getElementById('buscar-prod').value.trim());
+    });
+
+    document.getElementById('form-nuevo-producto').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      try {
+        const payload = {
+          sku: document.getElementById('prod-sku').value.trim(),
+          nombre: document.getElementById('prod-nombre').value.trim(),
+          categoria: document.getElementById('prod-cat').value.trim(),
+          precio: Number(document.getElementById('prod-precio').value),
+          stock: Number(document.getElementById('prod-stock').value)
+        };
+        const res = await apiFetch('/productos', {
+          method: 'POST',
+          body: JSON.stringify(payload)
+        });
+        showAlert('inv-alerta', `Producto ${res.data.sku} agregado correctamente.`, 'exito');
+        e.target.reset();
+        cargarProductos();
+      } catch (err) {
+        showAlert('inv-alerta', err.message, 'error');
+      }
+    });
+
+    cargarProductos();
+  </script>
 </body>
 </html>

@@ -23,24 +23,83 @@
   <main class="contenedor">
     <p class="migas"><a href="menu.html">Menú principal</a> / Facturación y Reportes</p>
     <h1>Facturación y Reportes Consolidados</h1>
+    <div id="fact-alerta" style="display:none;"></div>
+
     <div class="rejilla-cifras">
-      <div class="cifra"><span class="rotulo">Ventas Consolidadas</span><span class="valor">$2.510.450</span></div>
-      <div class="cifra"><span class="rotulo">Órdenes Facturadas</span><span class="valor">48</span></div>
-      <div class="cifra"><span class="rotulo">IVA Generado (19%)</span><span class="valor">$400.830</span></div>
-      <div class="cifra"><span class="rotulo">Último Comprobante</span><span class="valor mono">FAC-0048</span></div>
+      <div class="cifra"><span class="rotulo">Ventas Consolidadas</span><span id="kpi-ventas" class="valor">$0</span></div>
+      <div class="cifra"><span class="rotulo">Órdenes Facturadas</span><span id="kpi-ordenes" class="valor">0</span></div>
+      <div class="cifra"><span class="rotulo">IVA Generado (19%)</span><span id="kpi-iva" class="valor">$0</span></div>
+      <div class="cifra"><span class="rotulo">Último Comprobante</span><span id="kpi-comprobante" class="valor mono">—</span></div>
     </div>
+
     <div class="tabla-scroll">
       <table>
         <thead>
-          <tr><th>Orden</th><th>Cliente</th><th>Método Pago</th><th class="num">Subtotal</th><th class="num">IVA (19%)</th><th class="num">Total</th><th>Estado</th></tr>
+          <tr><th>Factura</th><th>Orden</th><th>Cliente</th><th>Método Pago</th><th class="num">Subtotal</th><th class="num">IVA (19%)</th><th class="num">Total</th><th>Estado</th><th>Acción</th></tr>
         </thead>
-        <tbody>
-          <tr><td class="mono"><strong>PED-2026-0048</strong></td><td>Distribuidora Sinú S.A.S.</td><td>Transferencia</td><td class="num">$555.000</td><td class="num">$105.450</td><td class="num"><strong>$660.450</strong></td><td><span class="etiqueta etiqueta-exito">FACTURADO</span></td></tr>
-          <tr><td class="mono">PED-2026-0047</td><td>Comercializadora Córdoba</td><td>Efectivo</td><td class="num">$640.000</td><td class="num">$121.600</td><td class="num">$761.600</td><td><span class="etiqueta etiqueta-aviso">PENDIENTE</span></td></tr>
-          <tr><td class="mono">PED-2026-0046</td><td>Inversiones Montería Tech</td><td>Crédito 30d</td><td class="num">$285.000</td><td class="num">$54.150</td><td class="num">$339.150</td><td><span class="etiqueta etiqueta-error">ANULADO</span></td></tr>
+        <tbody id="tabla-facturas">
+          <tr><td colspan="9">Cargando facturación desde la API...</td></tr>
         </tbody>
       </table>
     </div>
   </main>
+  <script src="js/api.js"></script>
+  <script>
+    const user = initHeaderSession();
+
+    async function cargarFacturacion() {
+      const tbody = document.getElementById('tabla-facturas');
+      try {
+        const res = await apiFetch('/facturacion');
+        const r = res.resumen || {};
+        document.getElementById('kpi-ventas').textContent = formatCOP(r.ventas_consolidadas);
+        document.getElementById('kpi-ordenes').textContent = r.ordenes_facturadas ?? 0;
+        document.getElementById('kpi-iva').textContent = formatCOP(r.iva_generado);
+        document.getElementById('kpi-comprobante').textContent = r.ultimo_comprobante || 'N/A';
+
+        if (!res.data || res.data.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="9">No hay facturas registradas todavía.</td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = res.data.map((f) => {
+          const badgeClass = f.estado_pedido === 'FACTURADO'
+            ? 'etiqueta-exito'
+            : (f.estado_pedido === 'PENDIENTE' ? 'etiqueta-aviso' : 'etiqueta-error');
+          const accionBtn = user && user.rol === 'ADMIN' && f.estado_pedido !== 'ANULADO'
+            ? `<button type="button" class="btn btn-secundario btn-pequeno" onclick="anularPedido(${f.id_pedido}, '${f.codigo_orden}')">Anular</button>`
+            : '—';
+
+          return `
+            <tr>
+              <td class="mono"><strong>${f.codigo_factura}</strong></td>
+              <td class="mono">${f.codigo_orden}</td>
+              <td>${f.cliente_nombre}</td>
+              <td>${f.metodo_pago}</td>
+              <td class="num">${formatCOP(f.subtotal)}</td>
+              <td class="num">${formatCOP(f.iva)}</td>
+              <td class="num"><strong>${formatCOP(f.total)}</strong></td>
+              <td><span class="etiqueta ${badgeClass}">${f.estado_pedido}</span></td>
+              <td>${accionBtn}</td>
+            </tr>
+          `;
+        }).join('');
+      } catch (err) {
+        showAlert('fact-alerta', err.message, 'error');
+      }
+    }
+
+    async function anularPedido(idPedido, codigoOrden) {
+      try {
+        const res = await apiFetch(`/pedidos/${idPedido}/anular`, { method: 'PATCH' });
+        showAlert('fact-alerta', res.message || `Pedido ${codigoOrden} anulado.`, 'exito');
+        cargarFacturacion();
+      } catch (err) {
+        showAlert('fact-alerta', err.message, 'error');
+      }
+    }
+
+    cargarFacturacion();
+  </script>
 </body>
 </html>

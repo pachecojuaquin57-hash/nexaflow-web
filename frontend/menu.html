@@ -22,15 +22,15 @@
   </header>
   <main class="contenedor">
     <h1>Panel Principal — NexaFlow Web</h1>
-    <p>Selecciona el módulo operativo del sistema integrado de gestión comercial, inventarios y pedidos.</p>
+    <p id="saludo-sesion">Selecciona el módulo operativo del sistema integrado de gestión comercial, inventarios y pedidos.</p>
     <div class="rejilla-modulos">
       <a class="modulo" href="pedidos.html">
         <h2>1. Módulo Comercial (Pedidos)</h2>
-        <p>Registra órdenes de pedido, selecciona clientes, calcula IVA (19%) y descuenta stock.</p>
+        <p>Registra órdenes de pedido, selecciona clientes, calcula IVA (19%) y descuenta stock en tiempo real.</p>
       </a>
       <a class="modulo" href="clientes.html">
         <h2>2. Gestión de Clientes</h2>
-        <p>Consulta terceros registrados por NIT/C.C., razón social y datos de contacto.</p>
+        <p>Consulta y registra terceros por NIT/C.C., razón social y datos de contacto en nexaflow_db.</p>
       </a>
       <a class="modulo" href="inventario.html">
         <h2>3. Catálogo e Inventario (SKU)</h2>
@@ -38,7 +38,7 @@
       </a>
       <a class="modulo" href="facturacion.html">
         <h2>4. Facturación y Reportes</h2>
-        <p>Consulta el historial de órdenes facturadas, IVA generado y métricas consolidadas.</p>
+        <p>Consulta el historial de órdenes facturadas, IVA generado y métricas consolidadas desde la API.</p>
       </a>
       <a class="modulo" href="componentes.html">
         <h2>5. Sistema de Diseño y UI</h2>
@@ -50,5 +50,13 @@
       </a>
     </div>
   </main>
+  <script src="js/api.js"></script>
+  <script>
+    const user = initHeaderSession();
+    if (user) {
+      document.getElementById('saludo-sesion').textContent =
+        `Sesión activa: ${user.nombre} (Rol: ${user.rol}). Selecciona el módulo operativo a gestionar.`;
+    }
+  </script>
 </body>
 </html>
